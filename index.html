@@ -438,7 +438,8 @@
     if (S.q.trim().toLowerCase() !== q) return;
     var h = '';
     if (state === 'loading') h = '<div style="font-size:12px;color:#8b98ad;padding:2px 0 8px">正在搜索 GitHub 全网…</div>';
-    else if (err) h = '<div style="font-size:12px;color:#ffb46b;padding:2px 0 8px">GitHub 全网搜索失败：' + esc(err) + '</div>';
+    else if (err) h = '<div style="font-size:12px;color:#ffb46b;padding:2px 0 8px">' + esc(err) +
+      ' <span id="live-retry" style="color:#9ec5ff;text-decoration:underline;cursor:pointer">点这里重试</span></div>';
     else if (items && items.length) {
       h = '<div style="font-size:12px;color:#8b98ad;padding:2px 0 8px">GitHub 全网结果（' + items.length + '）</div>';
       h += items.map(function(it){
@@ -456,23 +457,50 @@
     }
     $('live-res').innerHTML = h;
   }
+  function readLiveCache(q){
+    try {
+      var all = JSON.parse(localStorage.getItem('ghhot.live') || '{}');
+      var hit = all[q];
+      if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.items;
+    } catch (e) {}
+    return null;
+  }
+  function writeLiveCache(q, items){
+    try {
+      var all = {};
+      try { all = JSON.parse(localStorage.getItem('ghhot.live') || '{}'); } catch (e) {}
+      all[q] = { at: Date.now(), items: items };
+      var keys = Object.keys(all);
+      if (keys.length > 40) { keys.sort(function(a,b){ return all[a].at - all[b].at; }).slice(0, keys.length - 40).forEach(function(k){ delete all[k]; }); }
+      localStorage.setItem('ghhot.live', JSON.stringify(all));
+    } catch (e) {}
+  }
   function liveSearch(q){
     if (q.length < 2) { $('live-res').innerHTML = ''; return; }
     if (liveCache[q]) { renderLive(q, 'done', liveCache[q]); return; }
+    var cached = readLiveCache(q);
+    if (cached) { liveCache[q] = cached; renderLive(q, 'done', cached); return; }
     renderLive(q, 'loading');
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 12000);
     var url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=stars&order=desc&per_page=12';
-    fetch(url, { headers: { accept: 'application/vnd.github+json' } }).then(function(r){
-      if (r.status === 403 || r.status === 429) throw new Error('接口限流，稍等再试');
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+    fetch(url, { headers: { accept: 'application/vnd.github+json' }, signal: ctrl.signal }).then(function(r){
+      clearTimeout(timer);
+      if (r.status === 403 || r.status === 429) throw new Error('GitHub 接口限流（每分钟 10 次），稍等再试');
+      if (!r.ok) throw new Error('GitHub 返回 ' + r.status);
       return r.json();
     }).then(function(j){
       var items = (j.items || []).map(function(it){
         return { repo: it.full_name, url: it.html_url, desc: it.description || '',
                  lang: it.language || '', stars: it.stargazers_count || 0, createdAt: it.created_at };
       });
-      liveCache[q] = items;
+      liveCache[q] = items; writeLiveCache(q, items);
       renderLive(q, 'done', items);
-    }).catch(function(e){ renderLive(q, 'done', null, e.message); });
+    }).catch(function(e){
+      clearTimeout(timer);
+      var msg = (e && e.name === 'AbortError') ? 'GitHub 接口超时（国内访问偶尔很慢）' : (e.message || '网络错误');
+      renderLive(q, 'done', null, msg);
+    });
   }
   function doSearch(){
     var q = S.q.trim().toLowerCase();
@@ -585,7 +613,15 @@
   });
   $('hist-back').addEventListener('click', function(){ show('hist'); });
   var tmr = null;
-  $('q').addEventListener('input', function(){ S.q = this.value; clearTimeout(tmr); tmr = setTimeout(doSearch, 300); });
+  $('q').addEventListener('input', function(){ S.q = this.value; clearTimeout(tmr); tmr = setTimeout(doSearch, 500); });
+  $('live-res').addEventListener('click', function(ev){
+    if (ev.target && ev.target.id === 'live-retry') {
+      var q = S.q.trim().toLowerCase();
+      delete liveCache[q];
+      try { var all = JSON.parse(localStorage.getItem('ghhot.live') || '{}'); delete all[q]; localStorage.setItem('ghhot.live', JSON.stringify(all)); } catch (e) {}
+      liveSearch(q);
+    }
+  });
   document.querySelectorAll('nav button').forEach(function(b){
     b.addEventListener('click', function(){ show(b.getAttribute('data-view')); });
   });
