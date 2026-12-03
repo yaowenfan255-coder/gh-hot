@@ -163,7 +163,7 @@
 <div class="sheet" id="sheet"><div class="mask" id="sheet-mask"></div><div class="panel" id="sheet-panel"></div></div>
 
 <div style="text-align:center; padding:0 16px 26px; font-size:11.5px; color:#5b687b">
-  安卓用户可下载独立 App：<a href="ghhot.apk" style="color:#7fb2f0">GitHub新星.apk（45 KB）</a>
+  <span id="appver">v7</span> · 安卓用户可下载独立 App：<a href="ghhot.apk" style="color:#7fb2f0">GitHub新星.apk（45 KB）</a>
 </div>
 <div class="sheet" id="sheet2"><div class="mask" id="sheet2-mask"></div><div class="panel" id="sheet2-panel"></div></div>
 
@@ -641,7 +641,18 @@
   });
   loadBoard(false);
   seed().then(function(){ renderDates(); renderPills(); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      reg.update();
+      setInterval(function(){ reg.update(); }, 30 * 60 * 1000);
+    }).catch(function(){});
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+  }
 })();
 </script>
 </body>
