@@ -379,6 +379,7 @@
     h += '<span class="pill">历史 <b>' + S.dates.length + '</b> 天</span>';
     h += '<span class="pill">' + (S.cfg.apiKey ? '中文 <b>已开启</b>' : '<b>设置里填 API Key 开启中文</b>') + '</span>';
     if (S.rateErr) h += '<span class="pill warn">' + esc(String(S.rateErr).slice(0, 40)) + '</span>';
+    h += '<span class="pill">v7</span>';
     $('pills').innerHTML = h;
   }
   function zhOf(it){ return S.zh[zhKey(it)] || it.zh || null; }

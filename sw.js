@@ -1,4 +1,4 @@
-const CACHE = 'ghhot-static-v7';
+const CACHE = 'ghhot-static-v8';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'data/dates.json', 'data/history-all.json'];
 
 self.addEventListener('install', (e) => {
