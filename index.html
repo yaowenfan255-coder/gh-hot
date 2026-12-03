@@ -148,7 +148,8 @@
   </section>
 
   <section id="view-search" style="display:none">
-    <input id="q" type="text" placeholder="搜项目名 / 中文描述 / 标签" autocomplete="off" />
+    <input id="q" type="text" placeholder="搜近 31 天历史 + GitHub 全网" autocomplete="off" />
+    <div id="live-res" style="margin-top:10px"></div>
     <div id="search-res" style="margin-top:10px"></div>
   </section>
 </main>
@@ -260,8 +261,9 @@
       if (S.days === 3 && S.lang === 'all') saveToday();
       return ensureZh(S.items);
     }).catch(function(e){
-      S.loading = false; S.rateErr = e.message;
-      if (!S.items.length) $('rank-list').innerHTML = '<div class="empty">' + esc(e.message) + '<br><br>点这里重新加载</div>';
+      S.loading = false;
+      S.rateErr = S.items.length ? '网络异常，显示本地缓存' : e.message;
+      if (!S.items.length) $('rank-list').innerHTML = '<div class="empty">' + esc(e.message) + '<br><br>检查网络后点右上角 ↻ 重试</div>';
       renderPills();
     });
   }
@@ -431,9 +433,51 @@
   }
 
   /* ---------- 搜索 / 详情 ---------- */
+  var liveCache = {};
+  function renderLive(q, state, items, err){
+    if (S.q.trim().toLowerCase() !== q) return;
+    var h = '';
+    if (state === 'loading') h = '<div style="font-size:12px;color:#8b98ad;padding:2px 0 8px">正在搜索 GitHub 全网…</div>';
+    else if (err) h = '<div style="font-size:12px;color:#ffb46b;padding:2px 0 8px">GitHub 全网搜索失败：' + esc(err) + '</div>';
+    else if (items && items.length) {
+      h = '<div style="font-size:12px;color:#8b98ad;padding:2px 0 8px">GitHub 全网结果（' + items.length + '）</div>';
+      h += items.map(function(it){
+        var hh = '<div class="card"><div class="r1"><a class="repo" href="' + esc(it.url) + '" target="_blank" rel="noreferrer">' + esc(it.repo) + '</a></div>';
+        hh += '<div class="facts"><span class="fact star">★ ' + fmt(it.stars) + '</span>';
+        if (it.lang) hh += '<span class="fact lang">' + esc(it.lang) + '</span>';
+        if (it.createdAt) hh += '<span class="fact">创建 ' + String(it.createdAt).slice(0,10) + '</span>';
+        hh += '</div>';
+        if (it.desc) hh += '<div class="detail" style="color:#9aa7bb">' + esc(it.desc) + '</div>';
+        hh += '<div class="acts"><a href="' + esc(it.url) + '" target="_blank" rel="noreferrer">打开仓库</a></div></div>';
+        return hh;
+      }).join('');
+    } else if (items) {
+      h = '<div style="font-size:12px;color:#8b98ad;padding:2px 0 8px">GitHub 全网也没有匹配的项目</div>';
+    }
+    $('live-res').innerHTML = h;
+  }
+  function liveSearch(q){
+    if (q.length < 2) { $('live-res').innerHTML = ''; return; }
+    if (liveCache[q]) { renderLive(q, 'done', liveCache[q]); return; }
+    renderLive(q, 'loading');
+    var url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&sort=stars&order=desc&per_page=12';
+    fetch(url, { headers: { accept: 'application/vnd.github+json' } }).then(function(r){
+      if (r.status === 403 || r.status === 429) throw new Error('接口限流，稍等再试');
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(j){
+      var items = (j.items || []).map(function(it){
+        return { repo: it.full_name, url: it.html_url, desc: it.description || '',
+                 lang: it.language || '', stars: it.stargazers_count || 0, createdAt: it.created_at };
+      });
+      liveCache[q] = items;
+      renderLive(q, 'done', items);
+    }).catch(function(e){ renderLive(q, 'done', null, e.message); });
+  }
   function doSearch(){
     var q = S.q.trim().toLowerCase();
-    if (!q) { $('search-res').innerHTML = '<div class="empty">输入关键词搜索全部历史项目</div>'; return; }
+    if (!q) { $('search-res').innerHTML = '<div class="empty">输入关键词：先搜本地 31 天历史，同时搜 GitHub 全网</div>'; $('live-res').innerHTML = ''; return; }
+    liveSearch(q);
     var map = {};
     Object.keys(S.daysData).forEach(function(date){
       (S.daysData[date].items || []).forEach(function(it){
@@ -448,7 +492,7 @@
     });
     var out = Object.keys(map).map(function(k){ return map[k]; })
       .sort(function(a,b){ return b.dates.length - a.dates.length || b.stars - a.stars; }).slice(0,60);
-    if (!out.length) { $('search-res').innerHTML = '<div class="empty">没有匹配的项目</div>'; return; }
+    if (!out.length) { $('search-res').innerHTML = '<div class="empty">近 31 天历史里没有匹配，下面是在 GitHub 全网的搜索结果</div>'; return; }
     $('search-res').innerHTML = out.map(function(x){
       var z = x.zh || {};
       var h = '<div class="card"><div class="r1"><a class="repo" href="' + esc(x.url) + '" target="_blank" rel="noreferrer">' + esc(x.repo) + '</a></div>';
