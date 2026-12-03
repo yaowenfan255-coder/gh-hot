@@ -346,20 +346,19 @@
           .sort(function(a,b){ return a.date < b.date ? 1 : -1; });
         return;
       }
-      return fetch('data/dates.json').then(function(r){ return r.json(); }).then(function(d){
-        var list = d.dates || [];
-        return list.reduce(function(p, meta){
+      return fetch('data/history-all.json').then(function(r){ return r.json(); }).then(function(d){
+        var days = (d && d.days) || {};
+        var dates = Object.keys(days);
+        return dates.reduce(function(p, date){
           return p.then(function(){
-            return fetch('data/history/' + meta.date + '.json').then(function(r){ return r.ok ? r.json() : null; })
-              .then(function(entry){
-                if (!entry) return;
-                return dbPut(entry).then(function(){
-                  S.daysData[entry.date] = entry;
-                  S.dates = mergeDates(S.dates, { date: entry.date, count: entry.items.length, source: entry.source });
-                });
-              }).catch(function(){});
+            var entry = days[date];
+            if (!entry) return;
+            return dbPut(entry).then(function(){
+              S.daysData[date] = entry;
+              S.dates = mergeDates(S.dates, { date: date, count: entry.items.length, source: entry.source });
+            }).catch(function(){});
           });
-        }, Promise.resolve());
+        }, Promise.resolve()).then(function(){ renderDates(); renderPills(); });
       });
     }).then(function(){ renderDates(); renderPills(); });
   }
@@ -553,7 +552,8 @@
     var v = (location.hash || '').replace('#', '');
     if (v === 'hist' || v === 'search' || v === 'rank') show(v);
   });
-  seed().then(function(){ loadBoard(false); });
+  loadBoard(false);
+  seed().then(function(){ renderDates(); renderPills(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 </script>
