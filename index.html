@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0f16" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>GitHub 新星 · 中文日报</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<link rel="icon" href="icon-192.png" />
+<style>
+  :root{ --bg:#0b0f16; --panel:#121826; --panel2:#172033; --line:#222c40; --text:#e6edf7;
+    --muted:#8b98ad; --accent:#4f9cff; --green:#38d39f; --hot:#ff8a4c; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; background:var(--bg); color:var(--text);
+    font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom));}
+  header{position:sticky; top:0; z-index:30; padding:14px 16px 10px;
+    background:rgba(11,15,22,.88); backdrop-filter:blur(16px); border-bottom:1px solid var(--line);}
+  .brand{display:flex; align-items:center; gap:8px; font-size:17px; font-weight:700;}
+  .brand em{font-style:normal; background:linear-gradient(90deg,#6db6ff,#38d39f);
+    -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .gear{margin-left:auto; border:1px solid var(--line); background:var(--panel); color:#9aa7bb;
+    width:30px; height:30px; border-radius:9px; font-size:15px; line-height:1;}
+  .sub{color:var(--muted); font-size:11.5px; margin-top:3px;}
+  .pills{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+  .pill{font-size:11px; color:var(--muted); background:var(--panel); border:1px solid var(--line);
+    border-radius:999px; padding:3px 9px; white-space:nowrap;}
+  .pill b{color:var(--text); font-weight:600;}
+  .pill.warn{color:#ffb46b; border-color:#4a3620; background:#20180f;}
+  .wrap{max-width:680px; margin:0 auto; padding:12px 12px 24px;}
+  .chips{display:flex; gap:6px; background:var(--panel); border:1px solid var(--line); padding:3px; border-radius:12px;}
+  .chip{flex:1; text-align:center; border:0; background:transparent; color:var(--muted);
+    padding:7px 0; border-radius:9px; font:inherit; font-size:12.5px;}
+  .chip.on{background:var(--panel2); color:var(--text); box-shadow:inset 0 0 0 1px #2b3448;}
+  .row{display:flex; gap:8px; align-items:center; margin-bottom:10px;}
+  select,input{background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px;
+    padding:8px 10px; font:inherit; font-size:13px; outline:none; width:100%;}
+  input:focus,select:focus{border-color:#35507a;}
+  .card{background:linear-gradient(180deg,var(--panel),#101623); border:1px solid var(--line);
+    border-radius:14px; padding:13px 14px; margin-bottom:10px; position:relative; overflow:hidden;}
+  .card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:2px;
+    background:linear-gradient(180deg,var(--accent),var(--green)); opacity:.75;}
+  .r1{display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+  .rank{font-size:10.5px; font-weight:700; color:#7ea6e0; background:#14203a; border:1px solid #22304d; border-radius:6px; padding:1px 6px;}
+  .repo{font-size:14.5px; font-weight:700; color:#cfe3ff; text-decoration:none; word-break:break-all;}
+  .facts{display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;}
+  .fact{font-size:10.5px; color:var(--muted); background:#1d2740; border:1px solid #232d40; border-radius:999px; padding:1px 7px;}
+  .fact.star{color:#ffd479; border-color:#4a3f1f; background:#241f10;}
+  .fact.today{color:var(--hot); border-color:#4a3020; background:#241610;}
+  .fact.lang{color:#7ee2b8; border-color:#1f4a39; background:#10241c;}
+  .cn{font-size:14.5px; font-weight:600; margin:9px 0 2px; color:#f2f7ff;}
+  .sum{color:#c2cede; font-size:13px;}
+  .detail{color:var(--muted); font-size:12.5px; margin-top:5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+  .hot{margin-top:7px; font-size:12px; color:#ffbd8a; background:#1d1710; border:1px dashed #4a3826; border-radius:8px; padding:4px 8px; display:inline-block;}
+  .tags{display:flex; gap:5px; flex-wrap:wrap; margin-top:7px;}
+  .tag{font-size:10.5px; color:#b7c7de; background:#172033; border:1px solid #262f43; border-radius:7px; padding:1px 7px;}
+  .aud{font-size:11.5px; color:#8fbfa8; margin-top:6px;}
+  .acts{display:flex; gap:6px; margin-top:9px;}
+  .acts a,.acts button{font-size:11.5px; color:#9ec5ff; text-decoration:none; border:1px solid #26364f;
+    background:#131c2c; border-radius:8px; padding:4px 10px; font-family:inherit;}
+  .d{display:flex; align-items:center; gap:10px; padding:11px 12px; background:var(--panel);
+    border:1px solid var(--line); border-radius:12px; margin-bottom:7px;}
+  .d .num{font-size:16px; font-weight:700; color:#cfe3ff; width:48px;}
+  .d .info{flex:1; min-width:0;}
+  .d .arrow{color:#5b687b;}
+  .empty{color:var(--muted); text-align:center; padding:46px 12px; font-size:13px;}
+  .skel{height:92px; border-radius:14px; border:1px solid var(--line); margin-bottom:10px;
+    background:linear-gradient(90deg,#121a29,#1a2438,#121a29); background-size:200% 100%; animation:sk 1.2s infinite;}
+  @keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
+  .back{display:inline-flex; align-items:center; gap:5px; font-size:12.5px; color:#9ec5ff;
+    background:none; border:0; padding:0 0 8px; font-family:inherit;}
+  nav{position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex;
+    background:rgba(13,18,28,.95); backdrop-filter:blur(16px); border-top:1px solid var(--line);
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
+  nav button{flex:1; border:0; background:none; color:#6f7d92; font:inherit; font-size:10.5px;
+    padding:5px 0; display:flex; flex-direction:column; align-items:center; gap:2px;}
+  nav button svg{width:21px; height:21px; fill:currentColor;}
+  nav button.on{color:#9ec5ff;}
+  .sheet{position:fixed; inset:0; z-index:60; display:none;}
+  .sheet.on{display:block;}
+  .mask{position:absolute; inset:0; background:rgba(0,0,0,.55);}
+  .panel{position:absolute; left:0; right:0; bottom:0; max-height:84vh; overflow:auto;
+    background:#0f1522; border-top:1px solid var(--line); border-radius:18px 18px 0 0;
+    padding:16px 16px calc(22px + env(safe-area-inset-bottom)); animation:up .2s ease-out;}
+  @keyframes up{from{transform:translateY(30px); opacity:.7} to{transform:translateY(0); opacity:1}}
+  .panel h3{margin:0 0 8px; font-size:15.5px; word-break:break-all; padding-right:34px;}
+  .close{position:absolute; right:14px; top:12px; border:0; background:#1a2438; color:#9aa7bb;
+    width:28px; height:28px; border-radius:50%; font-size:15px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:4px;}
+  .btn{width:100%; border:1px solid #26364f; background:#18233a; color:#dbe7f8; border-radius:10px;
+    padding:10px; font:inherit; font-size:13.5px;}
+  .btn.primary{background:linear-gradient(180deg,#2b6fd6,#2159b0); border-color:#3268b8; color:#fff;}
+  .btn:active{filter:brightness(1.15);}
+  .hint{font-size:11px; color:#6f7d92; line-height:1.5; margin-top:6px;}
+  .tl{display:flex; flex-wrap:wrap; gap:5px;}
+  .tl span{font-size:10.5px; color:#b7c7de; background:#172033; border:1px solid #262f43; border-radius:7px; padding:2px 7px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">GitHub 新星 · <em>中文日报</em><button class="gear" id="gear">⚙</button></div>
+  <div class="sub" id="sub">数据直接来自 GitHub，手机上独立运行</div>
+  <div class="pills" id="pills"></div>
+</header>
+
+<main class="wrap">
+  <section id="view-rank">
+    <div class="row">
+      <div class="chips" style="flex:1.5">
+        <button class="chip on" data-days="3">近3天</button>
+        <button class="chip" data-days="7">近7天</button>
+        <button class="chip" data-days="30">近30天</button>
+      </div>
+      <select id="lang" style="flex:1">
+        <option value="all">全部语言</option>
+        <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
+        <option value="python">Python</option>
+        <option value="rust">Rust</option>
+        <option value="go">Go</option>
+        <option value="java">Java</option>
+        <option value="c++">C++</option>
+        <option value="c">C</option>
+        <option value="php">PHP</option>
+        <option value="ruby">Ruby</option>
+        <option value="swift">Swift</option>
+        <option value="kotlin">Kotlin</option>
+        <option value="shell">Shell</option>
+      </select>
+    </div>
+    <div id="rank-list"></div>
+  </section>
+
+  <section id="view-hist" style="display:none">
+    <div class="row"><div style="flex:1;color:#8b98ad;font-size:12.5px">历史榜单存在本机，随使用自动累积</div></div>
+    <div id="hist-dates"></div>
+  </section>
+
+  <section id="view-histday" style="display:none">
+    <button class="back" id="hist-back">← 返回历史列表</button>
+    <div id="histday-list"></div>
+  </section>
+
+  <section id="view-search" style="display:none">
+    <input id="q" type="text" placeholder="搜项目名 / 中文描述 / 标签" autocomplete="off" />
+    <div id="search-res" style="margin-top:10px"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-view="rank" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10H4zm6 0V4h4v16h-4zm6 0v-7h4v7h-4z"/></svg>榜单</button>
+  <button data-view="hist"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v3l4-4-4-4v3zm-1 4h2v5l4 2-.8 1.8L12 13V7z"/></svg>历史</button>
+  <button data-view="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.9 14.3l5 5 1.4-1.4-5-5A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>搜索</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="mask" id="sheet-mask"></div><div class="panel" id="sheet-panel"></div></div>
+<div class="sheet" id="sheet2"><div class="mask" id="sheet2-mask"></div><div class="panel" id="sheet2-panel"></div></div>
+
+<script>
+(function () {
+  var CFG_KEY = 'ghhot.cfg', ZH_KEY = 'ghhot.zh', BOARD_KEY = 'ghhot.board';
+  var S = { view:'rank', days:3, lang:'all', items:[], loading:false, dates:[], histDate:null,
+            q:'', daysData:{}, zh:{}, cfg:loadCfg(), rateErr:null, fetchedAt:0 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n){ return (n||0).toLocaleString('zh-CN'); }
+  function loadCfg(){ try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch(e){ return {}; } }
+  function saveCfg(){ localStorage.setItem(CFG_KEY, JSON.stringify(S.cfg)); }
+  function loadZh(){ try { S.zh = JSON.parse(localStorage.getItem(ZH_KEY)) || {}; } catch(e){ S.zh = {}; } }
+  function saveZh(){ try { localStorage.setItem(ZH_KEY, JSON.stringify(S.zh)); } catch(e){} }
+  function today(){ var d=new Date(), p=function(n){return String(n).padStart(2,'0');};
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function isoAgo(n){ var d=new Date(Date.now()-n*864e5), p=function(x){return String(x).padStart(2,'0');};
+    return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function hash(s){ var h=0,i; for(i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))|0; } return String(h); }
+  function zhKey(it){ return it.repo + '|' + hash(it.desc || ''); }
+
+  /* ---------- 存储 ---------- */
+  function openDB(){
+    return new Promise(function(res, rej){
+      var r = indexedDB.open('ghhot', 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore('days', { keyPath:'date' }); };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    });
+  }
+  function dbPut(entry){
+    return openDB().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction('days','readwrite'); tx.objectStore('days').put(entry);
+        tx.oncomplete = res; tx.onerror = function(){ rej(tx.error); };
+      });
+    });
+  }
+  function dbAll(){
+    return openDB().then(function(db){
+      return new Promise(function(res, rej){
+        var tx = db.transaction('days','readonly'), out = [];
+        var cur = tx.objectStore('days').openCursor();
+        cur.onsuccess = function(ev){ var c = ev.target.result;
+          if (c) { out.push(c.value); c.continue(); } else res(out); };
+        cur.onerror = function(){ rej(cur.error); };
+      });
+    });
+  }
+
+  /* ---------- GitHub ---------- */
+  var searchCache = {};
+  function ghSearch(q, days, lang){
+    var key = q + '|' + days + '|' + lang;
+    var c = searchCache[key];
+    if (c && Date.now() - c.at < 10 * 60 * 1000) return Promise.resolve(c.items);
+    var url = 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) +
+      '&sort=stars&order=desc&per_page=25';
+    return fetch(url, { headers: { accept: 'application/vnd.github+json' } }).then(function(r){
+      if (r.status === 403 || r.status === 429) throw new Error('GitHub 接口限流：搜索接口未登录时每分钟 10 次，请稍后再点');
+      if (!r.ok) throw new Error('GitHub 返回 ' + r.status);
+      return r.json();
+    }).then(function(j){
+      var items = (j.items || []).map(function(it){
+        return { repo: it.full_name, owner: it.owner.login, name: it.name, url: it.html_url,
+          desc: it.description || '', lang: it.language || '',
+          stars: it.stargazers_count || 0, forks: it.forks_count || 0,
+          createdAt: it.created_at, topics: it.topics || [] };
+      });
+      searchCache[key] = { at: Date.now(), items: items };
+      return items;
+    });
+  }
+  function loadBoard(force){
+    S.loading = true; S.rateErr = null; renderPills();
+    if (!S.items.length) $('rank-list').innerHTML = new Array(4).join('<div class="skel"></div>');
+    var since = 'created:>' + isoAgo(S.days);
+    var q = since + (S.lang !== 'all' ? ' language:' + S.lang : '');
+    if (!force) {
+      try {
+        var cached = JSON.parse(localStorage.getItem(BOARD_KEY) || 'null');
+        if (cached && cached.days === S.days && cached.lang === S.lang && Date.now() - cached.at < 30 * 60 * 1000) {
+          S.items = cached.items; S.fetchedAt = cached.at; S.loading = false; renderRank();
+        }
+      } catch(e){}
+    }
+    ghSearch(q, S.days, S.lang).then(function(items){
+      S.items = items.map(function(it, i){ it.rank = i + 1; return it; });
+      S.fetchedAt = Date.now(); S.loading = false;
+      try { localStorage.setItem(BOARD_KEY, JSON.stringify({ at: S.fetchedAt, days: S.days, lang: S.lang, items: S.items.slice(0,25) })); } catch(e){}
+      renderRank();
+      if (S.days === 3 && S.lang === 'all') saveToday();
+      return ensureZh(S.items);
+    }).catch(function(e){
+      S.loading = false; S.rateErr = e.message;
+      if (!S.items.length) $('rank-list').innerHTML = '<div class="empty">' + esc(e.message) + '<br><br>点这里重新加载</div>';
+      renderPills();
+    });
+  }
+
+  /* ---------- 翻译 ---------- */
+  function promptFor(items){
+    var payload = items.map(function(it){ return { repo: it.repo, desc: it.desc || '', lang: it.lang || '', stars: it.stars }; });
+    return ['你是资深开源技术编辑，把 GitHub 项目写成中文简报，读者是不太懂英文的开发者。',
+      '每个项目输出字段: repo 原样返回; cn 中文标题15字内; summary 一句话40字内;',
+      'detail 2到3句120字内，讲清解决什么问题、怎么用、亮点; hot 为什么近期热度高，30字内;',
+      'tags 3到5个中文短语; audience 适合谁，20字以内。',
+      '全部用简体中文，专有名词可保留英文。严格输出 JSON 对象 {"items":[...]}，顺序与输入一致。',
+      '输入: ' + JSON.stringify(payload)].join('\n');
+  }
+  function translateBatch(items){
+    var cfg = S.cfg;
+    if (!cfg.apiKey) return Promise.reject(new Error('未配置翻译模型'));
+    var base = String(cfg.baseUrl || 'https://api.deepseek.com').replace(/\/+$/, '');
+    return fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + cfg.apiKey },
+      body: JSON.stringify({ model: cfg.model || 'deepseek-chat', temperature: 0.3,
+        response_format: { type: 'json_object' },
+        messages: [ { role:'system', content:'你是开源项目中文简报编辑，只输出 JSON。' },
+                    { role:'user', content: promptFor(items) } ] })
+    }).then(function(r){ return r.text().then(function(t){
+      if (!r.ok) throw new Error('翻译接口 ' + r.status + '：' + t.slice(0, 120));
+      var j = JSON.parse(t);
+      var content = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (!content) throw new Error('翻译返回为空');
+      var parsed;
+      try { parsed = JSON.parse(content); } catch(e){ var m = content.match(/\{[\s\S]*\}/); parsed = m ? JSON.parse(m[0]) : null; }
+      if (!parsed) throw new Error('翻译结果不是 JSON');
+      var arr = Array.isArray(parsed) ? parsed : (parsed.items || []);
+      var map = {};
+      arr.forEach(function(x){ if (x && x.repo) map[x.repo] = x; });
+      return map;
+    }); });
+  }
+  function ensureZh(items){
+    var limit = Math.min(18, items.length), todo = [], i;
+    for (i = 0; i < limit; i++) {
+      if (!S.zh[zhKey(items[i])]) todo.push(items[i]);
+    }
+    if (!todo.length) { renderRank(); return Promise.resolve(); }
+    var chunks = [], j;
+    for (i = 0; i < todo.length; i += 8) chunks.push(todo.slice(i, i + 8));
+    return chunks.reduce(function(p, chunk){
+      return p.then(function(){
+        return translateBatch(chunk).then(function(map){
+          chunk.forEach(function(it){
+            var x = map[it.repo]; if (!x) return;
+            S.zh[zhKey(it)] = { cn:String(x.cn||'').trim(), summary:String(x.summary||'').trim(),
+              detail:String(x.detail||'').trim(), hot:String(x.hot||'').trim(),
+              tags:Array.isArray(x.tags)?x.tags.map(String).slice(0,5):[], audience:String(x.audience||'').trim() };
+          });
+          saveZh(); renderRank();
+        }).catch(function(e){ S.rateErr = S.rateErr || e.message; });
+      });
+    }, Promise.resolve());
+  }
+
+  /* ---------- 历史 ---------- */
+  function saveToday(){
+    var day = today();
+    var items = S.items.slice(0, 25).map(function(it, i){
+      var z = S.zh[zhKey(it)] || null;
+      return { repo: it.repo, owner: it.owner, name: it.name, url: it.url, desc: it.desc,
+        lang: it.lang, stars: it.stars, forks: it.forks, starsToday: 0, period: '',
+        rank: i + 1, zh: z };
+    });
+    var entry = { date: day, source: 'live', fetchedAt: Date.now(), items: items };
+    return dbPut(entry).then(function(){
+      S.daysData[day] = entry; S.dates = mergeDates(S.dates, { date: day, count: items.length, source: 'live' });
+      renderDates(); renderPills();
+    }).catch(function(){});
+  }
+  function mergeDates(list, meta){
+    var out = list.filter(function(d){ return d.date !== meta.date; });
+    out.push(meta); out.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+    return out;
+  }
+  function seed(){
+    return dbAll().then(function(rows){
+      if (rows.length) {
+        rows.forEach(function(r){ S.daysData[r.date] = r; });
+        S.dates = rows.map(function(r){ return { date:r.date, count:r.items.length, source:r.source }; })
+          .sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+        return;
+      }
+      return fetch('data/dates.json').then(function(r){ return r.json(); }).then(function(d){
+        var list = d.dates || [];
+        return list.reduce(function(p, meta){
+          return p.then(function(){
+            return fetch('data/history/' + meta.date + '.json').then(function(r){ return r.ok ? r.json() : null; })
+              .then(function(entry){
+                if (!entry) return;
+                return dbPut(entry).then(function(){
+                  S.daysData[entry.date] = entry;
+                  S.dates = mergeDates(S.dates, { date: entry.date, count: entry.items.length, source: entry.source });
+                });
+              }).catch(function(){});
+          });
+        }, Promise.resolve());
+      });
+    }).then(function(){ renderDates(); renderPills(); });
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderPills(){
+    var h = '';
+    if (S.loading) h += '<span class="pill">更新中…</span>';
+    if (S.fetchedAt) h += '<span class="pill">更新 <b>' + new Date(S.fetchedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + '</b></span>';
+    h += '<span class="pill">历史 <b>' + S.dates.length + '</b> 天</span>';
+    h += '<span class="pill">' + (S.cfg.apiKey ? '中文 <b>已开启</b>' : '<b>设置里填 API Key 开启中文</b>') + '</span>';
+    if (S.rateErr) h += '<span class="pill warn">' + esc(String(S.rateErr).slice(0, 40)) + '</span>';
+    $('pills').innerHTML = h;
+  }
+  function zhOf(it){ return S.zh[zhKey(it)] || it.zh || null; }
+  function cardHtml(it, opts){
+    var z = zhOf(it) || {};
+    var h = '<div class="card">';
+    h += '<div class="r1"><span class="rank">#' + (it.rank || '-') + '</span>';
+    h += '<a class="repo" href="' + esc(it.url) + '" target="_blank" rel="noreferrer">' + esc(it.repo) + '</a></div>';
+    h += '<div class="facts">';
+    if (it.stars) h += '<span class="fact star">★ ' + fmt(it.stars) + '</span>';
+    if (it.forks) h += '<span class="fact">分叉 ' + fmt(it.forks) + '</span>';
+    if (it.lang) h += '<span class="fact lang">' + esc(it.lang) + '</span>';
+    if (it.createdAt) h += '<span class="fact">创建 ' + String(it.createdAt).slice(0, 10) + '</span>';
+    h += '</div>';
+    if (z.cn) h += '<div class="cn">' + esc(z.cn) + '</div>';
+    if (z.summary) h += '<div class="sum">' + esc(z.summary) + '</div>';
+    else if (!z.cn) h += '<div class="sum" style="color:#8b98ad">' + (S.cfg.apiKey ? '译文生成中…' : '在设置里填 API Key 即可显示中文解读') + '</div>';
+    if (z.detail) h += '<div class="detail">' + esc(z.detail) + '</div>';
+    if (z.hot) h += '<div class="hot">🔥 ' + esc(z.hot) + '</div>';
+    if (z.tags && z.tags.length) h += '<div class="tags">' + z.tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>';
+    if (z.audience) h += '<div class="aud">适合：' + esc(z.audience) + '</div>';
+    if (!z.cn && it.desc) h += '<div class="detail" style="color:#6f7d92">' + esc(it.desc) + '</div>';
+    if (!opts || !opts.noActs) {
+      h += '<div class="acts"><a href="' + esc(it.url) + '" target="_blank" rel="noreferrer">打开仓库</a>';
+      h += '<button type="button" data-detail="' + esc(it.repo) + '">项目详情</button></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function renderRank(){
+    renderPills();
+    if (!S.items.length) { $('rank-list').innerHTML = '<div class="empty">暂无数据</div>'; return; }
+    $('rank-list').innerHTML = S.items.map(function(it){ return cardHtml(it); }).join('');
+  }
+  function renderDates(){
+    if (!S.dates.length) { $('hist-dates').innerHTML = '<div class="empty">还没有历史数据</div>'; return; }
+    $('hist-dates').innerHTML = S.dates.map(function(d){
+      var w = ['周日','周一','周二','周三','周四','周五','周六'][new Date(d.date + 'T00:00:00').getDay()];
+      return '<div class="d" data-date="' + d.date + '"><div class="num">' + d.date.slice(5).replace('-','/') + '</div>' +
+        '<div class="info"><div style="font-size:13px;color:#dfe8f5">' + w + ' · ' + d.count + ' 个项目</div>' +
+        '<div style="font-size:10.5px;color:#6f7d92">' + (d.source === 'live' ? '实时榜单' : d.source === 'trending' ? 'Trending 存档' : '按创建日期检索') + '</div></div>' +
+        '<div class="arrow">›</div></div>';
+    }).join('');
+  }
+  function show(view){
+    S.view = view;
+    ['rank','hist','histday','search'].forEach(function(v){ var el=$('view-'+v); if(el) el.style.display = (v===view)?'':'none'; });
+    document.querySelectorAll('nav button').forEach(function(b){
+      var v = b.getAttribute('data-view');
+      b.classList.toggle('on', v === view || (view === 'histday' && v === 'hist'));
+    });
+  }
+
+  /* ---------- 搜索 / 详情 ---------- */
+  function doSearch(){
+    var q = S.q.trim().toLowerCase();
+    if (!q) { $('search-res').innerHTML = '<div class="empty">输入关键词搜索全部历史项目</div>'; return; }
+    var map = {};
+    Object.keys(S.daysData).forEach(function(date){
+      (S.daysData[date].items || []).forEach(function(it){
+        var z = it.zh || {};
+        var hay = [it.repo, it.desc, it.lang, z.cn, z.summary, (z.tags||[]).join(' ')].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return;
+        if (!map[it.repo]) map[it.repo] = { repo:it.repo, url:it.url, lang:it.lang, desc:it.desc, zh:it.zh,
+          dates:[], stars:it.stars||0 };
+        map[it.repo].dates.push(date);
+        map[it.repo].stars = Math.max(map[it.repo].stars, it.stars||0);
+      });
+    });
+    var out = Object.keys(map).map(function(k){ return map[k]; })
+      .sort(function(a,b){ return b.dates.length - a.dates.length || b.stars - a.stars; }).slice(0,60);
+    if (!out.length) { $('search-res').innerHTML = '<div class="empty">没有匹配的项目</div>'; return; }
+    $('search-res').innerHTML = out.map(function(x){
+      var z = x.zh || {};
+      var h = '<div class="card"><div class="r1"><a class="repo" href="' + esc(x.url) + '" target="_blank" rel="noreferrer">' + esc(x.repo) + '</a></div>';
+      h += '<div class="facts"><span class="fact star">★ ' + fmt(x.stars) + '</span>';
+      if (x.lang) h += '<span class="fact lang">' + esc(x.lang) + '</span>';
+      h += '<span class="fact">上榜 ' + x.dates.length + ' 天</span></div>';
+      if (z.cn) h += '<div class="cn">' + esc(z.cn) + '</div>';
+      if (z.summary) h += '<div class="sum">' + esc(z.summary) + '</div>';
+      h += '<div class="acts"><button type="button" data-detail="' + esc(x.repo) + '">项目详情</button></div></div>';
+      return h;
+    }).join('');
+  }
+  function openDetail(repo){
+    $('sheet').classList.add('on');
+    $('sheet-panel').innerHTML = '<div class="empty">加载中…</div>';
+    var series = [], info = null;
+    Object.keys(S.daysData).sort().forEach(function(date){
+      var it = (S.daysData[date].items || []).filter(function(x){ return x.repo === repo; })[0];
+      if (it) { series.push({ date: date, rank: it.rank || 0, stars: it.stars || 0 }); info = it; }
+    });
+    var z = (info && info.zh) || S.zh[Object.keys(S.zh).filter(function(k){ return k.indexOf(repo + '|') === 0; })[0]] || {};
+    var h = '<button class="close" id="sheet-close">×</button><h3>' + esc(repo) + '</h3>';
+    if (z.cn) h += '<div class="cn" style="font-size:14px">' + esc(z.cn) + '</div>';
+    if (z.summary) h += '<div class="sum" style="font-size:13px">' + esc(z.summary) + '</div>';
+    if (z.detail) h += '<div class="detail" style="-webkit-line-clamp:6">' + esc(z.detail) + '</div>';
+    if (info) {
+      var facts = [];
+      if (info.lang) facts.push(info.lang);
+      if (info.stars) facts.push('★ ' + fmt(info.stars));
+      if (info.forks) facts.push('分叉 ' + fmt(info.forks));
+      h += '<div class="facts">' + facts.map(function(f){ return '<span class="fact">' + esc(f) + '</span>'; }).join('') + '</div>';
+    }
+    if (z.tags && z.tags.length) h += '<div class="tags">' + z.tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>';
+    h += '<div style="font-size:12px;color:#8b98ad;margin:10px 0 5px">上榜记录（' + series.length + ' 天）</div>';
+    h += series.length ? '<div class="tl">' + series.map(function(s){ return '<span>' + s.date.slice(5) + ' #' + s.rank + '</span>'; }).join('') + '</div>'
+      : '<div style="font-size:12px;color:#6f7d92">暂无历史记录</div>';
+    h += '<div class="acts" style="margin-top:14px"><a href="https://github.com/' + esc(repo) + '" target="_blank" rel="noreferrer">打开仓库</a></div>';
+    $('sheet-panel').innerHTML = h;
+    $('sheet-close').addEventListener('click', function(){ $('sheet').classList.remove('on'); });
+  }
+
+  /* ---------- 设置 ---------- */
+  function openSettings(){
+    $('sheet2').classList.add('on');
+    var c = S.cfg;
+    $('sheet2-panel').innerHTML =
+      '<button class="close" id="set-close">×</button><h3>翻译设置</h3>' +
+      '<div class="field"><label>API Key（存在本机浏览器，不会上传）</label>' +
+      '<input id="f-key" type="password" placeholder="sk-..." value="' + esc(c.apiKey || '') + '" /></div>' +
+      '<div class="field"><label>接口地址（OpenAI 兼容）</label>' +
+      '<input id="f-base" value="' + esc(c.baseUrl || 'https://api.deepseek.com') + '" /></div>' +
+      '<div class="field"><label>模型</label>' +
+      '<input id="f-model" value="' + esc(c.model || 'deepseek-chat') + '" /></div>' +
+      '<button class="btn primary" id="f-save">保存并翻译当前榜单</button>' +
+      '<div class="hint">支持 DeepSeek、硅基流动、通义千问等允许浏览器直连的服务。' +
+      '<br>配置后，每次打开榜单会自动把前 18 个项目翻成中文，结果缓存在本机，不重复花钱。</div>' +
+      '<div class="field" style="margin-top:14px"><button class="btn" id="f-clear">清除译文缓存</button></div>' +
+      '<div class="hint" id="f-stat"></div>';
+    $('set-close').addEventListener('click', function(){ $('sheet2').classList.remove('on'); });
+    $('f-save').addEventListener('click', function(){
+      S.cfg = { apiKey: $('f-key').value.trim(), baseUrl: $('f-base').value.trim(), model: $('f-model').value.trim() };
+      saveCfg(); $('sheet2').classList.remove('on');
+      renderPills(); ensureZh(S.items);
+    });
+    $('f-clear').addEventListener('click', function(){
+      S.zh = {}; saveZh(); $('f-stat').textContent = '已清除译文缓存'; renderRank();
+    });
+    $('f-stat').textContent = '本机历史：' + S.dates.length + ' 天 · 译文缓存：' + Object.keys(S.zh).length + ' 条';
+  }
+
+  /* ---------- 事件 ---------- */
+  $('gear').addEventListener('click', openSettings);
+  $('sheet-mask').addEventListener('click', function(){ $('sheet').classList.remove('on'); });
+  $('sheet2-mask').addEventListener('click', function(){ $('sheet2').classList.remove('on'); });
+  document.querySelectorAll('.chips .chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.chips .chip').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); S.days = parseInt(b.getAttribute('data-days'), 10); S.items = []; loadBoard(false);
+    });
+  });
+  $('lang').addEventListener('change', function(){ S.lang = this.value; S.items = []; loadBoard(true); });
+  $('hist-dates').addEventListener('click', function(ev){
+    var d = ev.target.closest('[data-date]'); if (!d) return;
+    var date = d.getAttribute('data-date'), entry = S.daysData[date];
+    if (!entry) return;
+    show('histday'); S.histDate = date;
+    $('histday-list').innerHTML = entry.items.map(function(it){ return cardHtml(it); }).join('');
+    $('sub').textContent = date + ' · ' + entry.items.length + ' 个项目';
+  });
+  $('hist-back').addEventListener('click', function(){ show('hist'); });
+  var tmr = null;
+  $('q').addEventListener('input', function(){ S.q = this.value; clearTimeout(tmr); tmr = setTimeout(doSearch, 300); });
+  document.querySelectorAll('nav button').forEach(function(b){
+    b.addEventListener('click', function(){ show(b.getAttribute('data-view')); });
+  });
+  ['rank-list','histday-list','search-res'].forEach(function(id){
+    $(id).addEventListener('click', function(ev){
+      var b = ev.target.closest('[data-detail]');
+      if (b) openDetail(b.getAttribute('data-detail'));
+    });
+  });
+
+  /* ---------- 启动 ---------- */
+  loadZh();
+  show((location.hash || '').replace('#', '') || 'rank');
+  window.addEventListener('hashchange', function(){
+    var v = (location.hash || '').replace('#', '');
+    if (v === 'hist' || v === 'search' || v === 'rank') show(v);
+  });
+  seed().then(function(){ loadBoard(false); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
